@@ -128,6 +128,29 @@
       to   { transform: rotate(-360deg); }
     }
 
+    /* Visor digital na parte de baixo da fita para Banda & Música */
+    .now-playing-bar {
+      width: 100%;
+      max-width: 260px;
+      min-height: 22px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: rgba(16, 15, 14, 0.86);
+      border: 1px solid rgba(217, 160, 91, 0.24);
+      color: #e8c794;
+      font-family: 'Consolas', monospace;
+      font-size: 10px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    .now-playing-bar.empty {
+      display: none;
+    }
+
     .deck-controls {
       display: inline-flex;
       align-items: center;
@@ -562,7 +585,7 @@
           </text>
           <text id="tapeStationLabel" x="214" y="75" font-family="'Consolas', monospace"
                 font-size="11" font-weight="700" fill="#8c2d19" text-anchor="middle">
-            GRUNGE &amp; 90S ROCK
+            SINTONIZANDO...
           </text>
         </g>
 
@@ -616,6 +639,9 @@
       </svg>
     </div>
 
+    <!-- Parte de baixo da fita: mostra Banda - Música quando a rádio envia metadados -->
+    <div class="now-playing-bar empty" id="nowPlayingBar" title="Tocando agora"></div>
+
     <div class="deck-controls">
       <button class="deck-btn" id="btnPrev" title="Estação Anterior">&lt;</button>
       <button class="deck-btn play-pause-btn" id="btnPlayPause" title="Play / Pause">▶ PLAY</button>
@@ -662,17 +688,41 @@
   <audio id="radioAudio" preload="none"></audio>
 
   <script>
-    const STATIONS = [
-      { name: "Grunge & 90s Rock", url: "https://stream.rockantenne.de/grunge/stream/mp3" },
-      { name: "Rock Antenne Live", url: "https://stream.rockantenne.de/rockantenne/stream/mp3" },
-      { name: "Classic Rock Perlen", url: "https://stream.rockantenne.de/classic-perlen/stream/mp3" },
-      { name: "Hard Rock Station", url: "https://stream.rockantenne.de/rock-antenne-hard-rock/stream/mp3" },
-      { name: "Heavy Metal 24/7", url: "https://stream.rockantenne.de/heavy-metal/stream/mp3" },
-      { name: "SomaFM Metal Detector", url: "https://ice5.somafm.com/metal-128-mp3" },
-      { name: "Punk Rock Radio", url: "https://stream.rockantenne.de/punkrock/stream/mp3" },
-      { name: "Blues Rock Session", url: "https://stream.rockantenne.de/blues-rock/stream/mp3" }
+    // Estilos musicais buscados na API livre Radio Browser
+    const STATION_SLOTS = [
+      { tag: "grunge" },
+      { tag: "alternative rock" },
+      { tag: "classic rock" },
+      { tag: "hard rock" },
+      { tag: "heavy metal" },
+      { tag: "metal" },
+      { tag: "punk" },
+      { tag: "blues rock" }
     ];
 
+    // Termos que indicam rádios faladas, notícias, esportes ou locução contínua
+    const NON_MUSIC_BLOCKLIST = [
+      "news", "talk", "sport", "sports", "futebol", "jornal", "notícias", "noticias",
+      "debate", "interview", "podcast", "speech", "information", "info", "politics",
+      "política", "religion", "religião", "gospel talk", "church", "igreja", "sermon",
+      "comedy", "weather", "traffic", "npr", "bbc", "cbn", "bandnews", "jovem pan news"
+    ];
+
+    function isMusicOnlyStation(st) {
+      const title = (st.name || "").toLowerCase();
+      const tags = (st.tags || "").toLowerCase();
+      const combined = `${title} ${tags}`;
+      return !NON_MUSIC_BLOCKLIST.some((word) => combined.includes(word));
+    }
+
+    function cleanStationName(rawName) {
+      return (rawName || "")
+        .replace(/\s*[-|•].*?(mp3|aac|128|320|kbps|stream|online).*$/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    let STATIONS = [];
     const PAPER_COLORS = ["amarelo", "creme", "rosa", "verde", "azul", "lavanda", "pessego"];
 
     let currentIdx = 0;
@@ -680,6 +730,7 @@
     let lastVol = 85;
     let selectedColor = "amarelo";
     let cachedNotes = [];
+    let metadataTimer = null;
 
     const audio = document.getElementById("radioAudio");
     const cassetteStage = document.getElementById("cassetteStage");
@@ -687,6 +738,7 @@
     const liveLabel = document.getElementById("liveLabel");
     const stationChips = document.getElementById("stationChips");
     const tapeStationLabel = document.getElementById("tapeStationLabel");
+    const nowPlayingBar = document.getElementById("nowPlayingBar");
     const btnPlayPause = document.getElementById("btnPlayPause");
     const volSlider = document.getElementById("volSlider");
     const volIcon = document.getElementById("volIcon");
@@ -696,6 +748,135 @@
     const noteStatus = document.getElementById("noteStatus");
 
     audio.volume = 0.85;
+
+    // Atualiza o visor de Banda - Música na parte de baixo da fita quando disponível
+    function setNowPlayingText(text) {
+      const clean = (text || "").replace(/\s+/g, " ").trim();
+      if (!clean || !isPlaying) {
+        nowPlayingBar.textContent = "";
+        nowPlayingBar.classList.add("empty");
+        return;
+      }
+      nowPlayingBar.textContent = `♪ ${clean}`;
+      nowPlayingBar.title = clean;
+      nowPlayingBar.classList.remove("empty");
+    }
+
+    async function fetchTrackMetadata(station) {
+      if (!station || !isPlaying) return;
+      try {
+        // 1. Consulta o último registro de faixa conhecido na base Radio Browser
+        const res = await fetch(
+          `https://de1.api.radio-browser.info/json/stations/byuuid/${station.uuid}`,
+          { headers: { "User-Agent": "GaragemPogRadio/1.0" } }
+        );
+        if (res.ok) {
+          const arr = await res.json();
+          const info = arr && arr[0];
+          const song = info && (info.lastsong || info.song || "");
+          if (song && song.includes("-") && song.toLowerCase() !== station.fullName.toLowerCase()) {
+            setNowPlayingText(song);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // 2. Fallback: tenta ler status JSON público de servidores Icecast / Shoutcast
+      try {
+        const origin = new URL(station.url).origin;
+        const iceRes = await fetch(`${origin}/status-json.xsl`);
+        if (iceRes.ok) {
+          const data = await iceRes.json();
+          const src = data?.icestats?.source;
+          const item = Array.isArray(src) ? src[0] : src;
+          const title = item?.title || (item?.artist && item?.song ? `${item.artist} - ${item.song}` : "");
+          if (title && title.toLowerCase() !== station.fullName.toLowerCase()) {
+            setNowPlayingText(title);
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function startMetadataPolling(station) {
+      stopMetadataPolling();
+      setNowPlayingText("");
+      fetchTrackMetadata(station);
+      metadataTimer = setInterval(() => fetchTrackMetadata(station), 25000);
+    }
+
+    function stopMetadataPolling() {
+      if (metadataTimer) {
+        clearInterval(metadataTimer);
+        metadataTimer = null;
+      }
+      setNowPlayingText("");
+    }
+
+    // Busca estações 100% musicais e livres via Radio Browser API trazendo o nome real da rádio
+    async function fetchFreeStations() {
+      const baseApi = "https://de1.api.radio-browser.info/json/stations/search";
+      const usedUrls = new Set();
+      const usedNames = new Set();
+
+      const results = await Promise.all(
+        STATION_SLOTS.map(async (slot) => {
+          try {
+            const params = new URLSearchParams({
+              tag: slot.tag,
+              codec: "MP3",
+              ssl_error: "0",
+              lastcheckok: "1",
+              order: "clickcount",
+              reverse: "true",
+              limit: "30"
+            });
+
+            const res = await fetch(`${baseApi}?${params.toString()}`, {
+              headers: { "User-Agent": "GaragemPogRadio/1.0" }
+            });
+
+            if (!res.ok) return null;
+            const list = await res.json();
+
+            const chosen = list.find((st) => {
+              const cleanName = cleanStationName(st.name);
+              return (
+                st.url_resolved &&
+                st.url_resolved.startsWith("https://") &&
+                !usedUrls.has(st.url_resolved) &&
+                cleanName.length >= 3 &&
+                !usedNames.has(cleanName.toLowerCase()) &&
+                isMusicOnlyStation(st)
+              );
+            });
+
+            if (!chosen) return null;
+            const fullName = cleanStationName(chosen.name);
+            usedUrls.add(chosen.url_resolved);
+            usedNames.add(fullName.toLowerCase());
+
+            return {
+              name: fullName.length > 24 ? fullName.slice(0, 23).trim() + "…" : fullName,
+              fullName,
+              genre: slot.tag.toUpperCase(),
+              url: chosen.url_resolved,
+              uuid: chosen.stationuuid
+            };
+          } catch (err) {
+            return null;
+          }
+        })
+      );
+
+      STATIONS = results.filter(Boolean);
+
+      if (STATIONS.length > 0) {
+        tuneToStation(0, false);
+      } else {
+        tapeStationLabel.textContent = "SEM SINAL NO MOMENTO";
+      }
+    }
 
     let clickCtx = null;
     function playDeckClick(freq = 150) {
@@ -732,6 +913,7 @@
     });
 
     function updateStatusUI(state) {
+      if (!STATIONS.length) return;
       tapeStationLabel.textContent = STATIONS[currentIdx].name.toUpperCase();
       if (state === "playing") {
         cassetteStage.classList.add("playing");
@@ -741,7 +923,7 @@
       } else if (state === "loading") {
         cassetteStage.classList.remove("playing");
         livePill.classList.remove("on");
-        liveLabel.textContent = "OFF LINE";
+        liveLabel.textContent = "SINTONIZANDO";
         btnPlayPause.textContent = "❚❚ PAUSE";
       } else {
         cassetteStage.classList.remove("playing");
@@ -757,6 +939,7 @@
         const btn = document.createElement("button");
         btn.className = "chip" + (idx === currentIdx ? " active" : "");
         btn.textContent = st.name;
+        btn.title = `${st.fullName} (${st.genre})`;
         btn.addEventListener("click", () => {
           playDeckClick();
           tuneToStation(idx, true);
@@ -766,23 +949,35 @@
     }
 
     function tuneToStation(idx, autoPlay = true) {
+      if (!STATIONS.length) return;
       currentIdx = (idx + STATIONS.length) % STATIONS.length;
       tapeStationLabel.textContent = STATIONS[currentIdx].name.toUpperCase();
       renderChips();
       if (autoPlay) startRadio();
-      else updateStatusUI("paused");
+      else {
+        stopMetadataPolling();
+        updateStatusUI("paused");
+      }
     }
 
     function startRadio() {
+      if (!STATIONS.length) return;
       const st = STATIONS[currentIdx];
       updateStatusUI("loading");
+      stopMetadataPolling();
       audio.pause();
       audio.src = st.url;
       audio.load();
+
+      if (st.uuid) {
+        fetch(`https://de1.api.radio-browser.info/json/url/${st.uuid}`).catch(() => {});
+      }
+
       const p = audio.play();
       if (p !== undefined) {
         p.catch(() => {
           isPlaying = false;
+          stopMetadataPolling();
           updateStatusUI("error");
         });
       }
@@ -793,6 +988,7 @@
       audio.removeAttribute("src");
       audio.load();
       isPlaying = false;
+      stopMetadataPolling();
       updateStatusUI("paused");
     }
 
@@ -800,9 +996,17 @@
     document.getElementById("btnNext").addEventListener("click", () => { playDeckClick(180); tuneToStation(currentIdx + 1, true); });
     btnPlayPause.addEventListener("click", () => { playDeckClick(140); isPlaying ? pauseRadio() : startRadio(); });
 
-    audio.addEventListener("playing", () => { isPlaying = true; updateStatusUI("playing"); });
+    audio.addEventListener("playing", () => {
+      isPlaying = true;
+      updateStatusUI("playing");
+      startMetadataPolling(STATIONS[currentIdx]);
+    });
     audio.addEventListener("waiting", () => { if (isPlaying) updateStatusUI("loading"); });
-    audio.addEventListener("error", () => { isPlaying = false; updateStatusUI("error"); });
+    audio.addEventListener("error", () => {
+      isPlaying = false;
+      stopMetadataPolling();
+      updateStatusUI("error");
+    });
 
     // Seletor das 7 cores de papel
     const swatches = Array.from(document.querySelectorAll(".color-swatch"));
@@ -1066,7 +1270,7 @@
     });
 
     loadNotes();
-    tuneToStation(0, false);
+    fetchFreeStations();
   </script>
 </body>
 </html>
