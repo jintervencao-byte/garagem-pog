@@ -179,13 +179,18 @@
       transition: background 0.15s ease, color 0.15s ease, transform 0.06s ease;
     }
 
-    .deck-btn:hover {
+    .deck-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.06);
       color: #f4efe6;
     }
 
-    .deck-btn:active {
+    .deck-btn:active:not(:disabled) {
       transform: scale(0.92);
+    }
+
+    .deck-btn:disabled {
+      opacity: 0.45;
+      cursor: wait;
     }
 
     .deck-btn.play-pause-btn {
@@ -195,7 +200,17 @@
       color: #d9a05b;
     }
 
-    .deck-btn.play-pause-btn:hover {
+    .deck-btn.play-pause-btn:hover:not(:disabled) {
+      background: rgba(255, 183, 77, 0.1);
+      color: #ffca7a;
+    }
+
+    .deck-btn.shuffle-btn {
+      font-size: 11px;
+      color: #b89f7d;
+    }
+
+    .deck-btn.shuffle-btn:hover:not(:disabled) {
       background: rgba(255, 183, 77, 0.1);
       color: #ffca7a;
     }
@@ -646,6 +661,7 @@
       <button class="deck-btn" id="btnPrev" title="Estação Anterior">&lt;</button>
       <button class="deck-btn play-pause-btn" id="btnPlayPause" title="Play / Pause">▶ PLAY</button>
       <button class="deck-btn" id="btnNext" title="Próxima Estação">&gt;</button>
+      <button class="deck-btn shuffle-btn" id="btnShuffle" title="Sortear nova lista de rádios" aria-label="Shuffle">⇄</button>
       <span class="vol-divider"></span>
       <div class="vol-box" title="Volume">
         <span class="vol-icon" id="volIcon">🔊</span>
@@ -731,6 +747,7 @@
     let selectedColor = "amarelo";
     let cachedNotes = [];
     let metadataTimer = null;
+    let isShuffling = false;
 
     const audio = document.getElementById("radioAudio");
     const cassetteStage = document.getElementById("cassetteStage");
@@ -740,6 +757,7 @@
     const tapeStationLabel = document.getElementById("tapeStationLabel");
     const nowPlayingBar = document.getElementById("nowPlayingBar");
     const btnPlayPause = document.getElementById("btnPlayPause");
+    const btnShuffle = document.getElementById("btnShuffle");
     const volSlider = document.getElementById("volSlider");
     const volIcon = document.getElementById("volIcon");
     const postitWall = document.getElementById("postitWall");
@@ -765,7 +783,6 @@
     async function fetchTrackMetadata(station) {
       if (!station || !isPlaying) return;
       try {
-        // 1. Consulta o último registro de faixa conhecido na base Radio Browser
         const res = await fetch(
           `https://de1.api.radio-browser.info/json/stations/byuuid/${station.uuid}`,
           { headers: { "User-Agent": "GaragemPogRadio/1.0" } }
@@ -781,7 +798,6 @@
         }
       } catch (e) {}
 
-      // 2. Fallback: tenta ler status JSON público de servidores Icecast / Shoutcast
       try {
         const origin = new URL(station.url).origin;
         const iceRes = await fetch(`${origin}/status-json.xsl`);
@@ -813,9 +829,16 @@
       setNowPlayingText("");
     }
 
-    // Busca estações 100% musicais e livres via Radio Browser API trazendo o nome real da rádio
-    async function fetchFreeStations() {
+    // Busca estações 100% musicais e livres via Radio Browser API
+    // randomize = false carrega as líderes do topo; randomize = true sorteia novas estações do gênero
+    async function fetchFreeStations(randomize = false) {
+      if (isShuffling) return;
+      isShuffling = true;
+      btnShuffle.disabled = true;
+      tapeStationLabel.textContent = randomize ? "SORTEANDO RÁDIOS..." : "SINTONIZANDO...";
+
       const baseApi = "https://de1.api.radio-browser.info/json/stations/search";
+      const previousUrls = new Set(STATIONS.map((s) => s.url));
       const usedUrls = new Set();
       const usedNames = new Set();
 
@@ -829,7 +852,7 @@
               lastcheckok: "1",
               order: "clickcount",
               reverse: "true",
-              limit: "30"
+              limit: "40"
             });
 
             const res = await fetch(`${baseApi}?${params.toString()}`, {
@@ -839,7 +862,7 @@
             if (!res.ok) return null;
             const list = await res.json();
 
-            const chosen = list.find((st) => {
+            const validCandidates = list.filter((st) => {
               const cleanName = cleanStationName(st.name);
               return (
                 st.url_resolved &&
@@ -851,7 +874,15 @@
               );
             });
 
-            if (!chosen) return null;
+            if (!validCandidates.length) return null;
+
+            let chosen = validCandidates[0];
+            if (randomize) {
+              const freshPool = validCandidates.filter((st) => !previousUrls.has(st.url_resolved));
+              const pool = freshPool.length > 0 ? freshPool : validCandidates;
+              chosen = pool[Math.floor(Math.random() * pool.length)];
+            }
+
             const fullName = cleanStationName(chosen.name);
             usedUrls.add(chosen.url_resolved);
             usedNames.add(fullName.toLowerCase());
@@ -869,12 +900,17 @@
         })
       );
 
-      STATIONS = results.filter(Boolean);
+      const loaded = results.filter(Boolean);
+      isShuffling = false;
+      btnShuffle.disabled = false;
 
-      if (STATIONS.length > 0) {
-        tuneToStation(0, false);
-      } else {
+      if (loaded.length > 0) {
+        STATIONS = loaded;
+        tuneToStation(0, isPlaying);
+      } else if (!STATIONS.length) {
         tapeStationLabel.textContent = "SEM SINAL NO MOMENTO";
+      } else {
+        tapeStationLabel.textContent = STATIONS[currentIdx].name.toUpperCase();
       }
     }
 
@@ -995,6 +1031,10 @@
     document.getElementById("btnPrev").addEventListener("click", () => { playDeckClick(180); tuneToStation(currentIdx - 1, true); });
     document.getElementById("btnNext").addEventListener("click", () => { playDeckClick(180); tuneToStation(currentIdx + 1, true); });
     btnPlayPause.addEventListener("click", () => { playDeckClick(140); isPlaying ? pauseRadio() : startRadio(); });
+    btnShuffle.addEventListener("click", () => {
+      playDeckClick(200);
+      fetchFreeStations(true);
+    });
 
     audio.addEventListener("playing", () => {
       isPlaying = true;
@@ -1270,7 +1310,7 @@
     });
 
     loadNotes();
-    fetchFreeStations();
+    fetchFreeStations(false);
   </script>
 </body>
 </html>
