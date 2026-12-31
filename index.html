@@ -17,15 +17,32 @@
     html, body {
       width: 100%;
       min-height: 100vh;
+      position: relative;
       background: radial-gradient(circle at center, #252220 0%, #121110 100%);
       font-family: 'Segoe UI', Roboto, Arial, sans-serif;
       color: #f4efe6;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 16px 14px 24px;
+      justify-content: flex-start;
+      padding: 36px 14px 48px;
       overflow-x: hidden;
+    }
+
+    /* Camada orgânica de post-its espalhados pela parede */
+    .postit-wall {
+      position: absolute;
+      inset: 0;
+      min-height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .app-wrapper,
+    .mural {
+      position: relative;
+      z-index: 10;
     }
 
     .app-wrapper {
@@ -35,6 +52,9 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
+      padding: 12px;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, rgba(18, 17, 16, 0.78) 0%, rgba(18, 17, 16, 0.35) 75%, transparent 100%);
     }
 
     /* Indicador superior minimalista: apenas OFF LINE / NO AR */
@@ -92,7 +112,6 @@
       display: block;
     }
 
-    /* Animação dos carretéis girando como no toca-fitas */
     .reel-spin {
       transform-box: fill-box;
       transform-origin: center;
@@ -109,14 +128,13 @@
       to   { transform: rotate(-360deg); }
     }
 
-    /* Controles minimalistas + barrinha de volume discreta embaixo da fita */
     .deck-controls {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      background: rgba(20, 19, 17, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(20, 19, 17, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       padding: 2px 7px;
       border-radius: 10px;
     }
@@ -159,7 +177,6 @@
       color: #ffca7a;
     }
 
-    /* Separador e barrinha de volume discreta */
     .vol-divider {
       width: 1px;
       height: 12px;
@@ -221,7 +238,6 @@
       cursor: pointer;
     }
 
-    /* Atalhos super discretos das rádios */
     .bottom-hud {
       width: 100%;
       display: flex;
@@ -239,8 +255,8 @@
     }
 
     .chip {
-      background: rgba(28, 26, 24, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(28, 26, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       color: #8f887f;
       padding: 2px 7px;
       border-radius: 10px;
@@ -261,85 +277,257 @@
       color: #ffca7a;
     }
 
-
-    /* Mural comunitário: bilhetes de papel ao redor da rádio */
+    /* Mural: cabeçalho + formulário protegido */
     .mural {
       width: min(100%, 860px);
       margin: 22px auto 0;
       padding: 4px 8px 20px;
       color: #e9dfcf;
     }
-    .mural-title { text-align:center; color:#c6a779; font: 600 12px Georgia,serif; letter-spacing:2px; text-transform:uppercase; margin-bottom:12px; }
-    .mural-notes { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:18px 22px; }
-    .paper-note {
-      position:relative; width: min(210px, 44vw); min-height:112px; padding:18px 14px 13px;
-      color:#342b22; font-family: Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.35;
-      background: repeating-linear-gradient(0deg, rgba(110,83,48,.035) 0 1px, transparent 1px 4px), #e8d9b8;
-      border:1px solid rgba(85,62,35,.18); box-shadow:2px 7px 13px rgba(0,0,0,.38);
-      transform:rotate(var(--tilt, -2deg)); overflow-wrap:anywhere;
-    }
-    .paper-note:nth-child(3n+2){background-color:#e6d7c8;--tilt:2.5deg}
-    .paper-note:nth-child(3n){background-color:#d9dfc8;--tilt:-1.5deg}
-    .paper-note:nth-child(4n){background-color:#ead9a9;--tilt:3deg}
-    .paper-note::before { content:""; position:absolute; top:5px; left:50%; width:9px; height:9px; border-radius:50%; transform:translateX(-50%); background:radial-gradient(circle at 35% 30%,#fff6d8 0 12%,#b84d38 28%,#762b22 75%); box-shadow:0 2px 3px #0008; }
-    .paper-note .note-place { display:block; margin-top:7px; font:italic 10px Georgia,serif; color:#65594a; }
-    .mural-empty { text-align:center; color:#958a7c; font:italic 12px Georgia,serif; padding:10px; }
-    .note-form { max-width:520px; margin:20px auto 0; padding:14px; border-top:1px solid #ffffff18; display:grid; grid-template-columns:1fr 1fr 76px; gap:8px; }
-    .note-form input,.note-form textarea { min-width:0; width:100%; padding:9px 10px; border:1px solid #51483d; border-radius:4px; background:#1b1917; color:#f4efe6; font:12px Arial,sans-serif; user-select:text; -webkit-user-select:text; }
-    .note-form textarea { grid-column:1/-1; min-height:70px; resize:vertical; }
-    .note-form button { grid-column:1/-1; justify-self:center; padding:9px 18px; border:1px solid #9a7446; border-radius:4px; color:#e9c58e; background:#30251b; font-size:12px; }
-    .note-help,.note-status { grid-column:1/-1; text-align:center; color:#a69a89; font-size:10px; line-height:1.4; }
-    @media (max-width:520px) {
-      .mural { margin-top:18px; padding-inline:2px; }
-      .mural-notes { gap:12px 10px; }
-      .paper-note { width: min(165px, 44vw); min-height:105px; padding:17px 10px 10px; font-size:12px; }
-      .note-form { grid-template-columns:1fr 1fr 64px; padding:12px 4px; }
+
+    .mural-title {
+      text-align: center;
+      color: #c6a779;
+      font: 600 12px Georgia, serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
     }
 
+    .mural-empty {
+      text-align: center;
+      color: #b5a898;
+      font: italic 12px Georgia, serif;
+      padding: 10px;
+      background: rgba(18, 17, 16, 0.65);
+      border-radius: 8px;
+    }
+
+    /* Post-its orgânicos espalhados */
+    .paper-note {
+      --paper-bg: #f4e37e;
+      --paper-edge: #dfd06a;
+      position: absolute;
+      width: clamp(148px, 19vw, 205px);
+      min-height: 112px;
+      padding: 22px 13px 14px;
+      color: #2f261d;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 12.5px;
+      line-height: 1.35;
+      background:
+        linear-gradient(165deg, rgba(255,255,255,0.28) 0%, transparent 45%, rgba(0,0,0,0.08) 100%),
+        repeating-linear-gradient(0deg, rgba(90,65,30,0.03) 0 1px, transparent 1px 5px),
+        var(--paper-bg);
+      border: 1px solid rgba(70, 50, 25, 0.16);
+      border-bottom-right-radius: 14px 4px;
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.45),
+        inset 0 -10px 14px -10px var(--paper-edge);
+      transform: rotate(var(--tilt, -2deg));
+      overflow-wrap: anywhere;
+      pointer-events: auto;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, z-index 0s;
+    }
+
+    .paper-note:hover {
+      z-index: 9 !important;
+      transform: rotate(0deg) scale(1.06);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Dobra sutil no canto inferior direito */
+    .paper-note::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.14) 50%, rgba(255,255,255,0.25) 100%);
+      border-bottom-right-radius: 14px 4px;
+    }
+
+    /* Fita adesiva orgânica no topo */
+    .paper-note::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      width: 44px;
+      height: 11px;
+      transform: translateX(-50%) rotate(var(--tape-tilt, -3deg));
+      background: rgba(246, 236, 204, 0.52);
+      border-left: 1px dashed rgba(120, 100, 70, 0.25);
+      border-right: 1px dashed rgba(120, 100, 70, 0.25);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    /* 7 opções de cores de papel */
+    .paper-note[data-color="amarelo"] { --paper-bg: #f4e27a; --paper-edge: #d8c357; }
+    .paper-note[data-color="creme"]   { --paper-bg: #efe3c8; --paper-edge: #cfc09f; }
+    .paper-note[data-color="rosa"]    { --paper-bg: #f5c2cf; --paper-edge: #d69aa9; }
+    .paper-note[data-color="verde"]   { --paper-bg: #c9e4b5; --paper-edge: #a2c48b; }
+    .paper-note[data-color="azul"]    { --paper-bg: #bfe0f2; --paper-edge: #93bed6; }
+    .paper-note[data-color="lavanda"] { --paper-bg: #d9ccf2; --paper-edge: #b3a2d4; }
+    .paper-note[data-color="pessego"] { --paper-bg: #f6cfb0; --paper-edge: #d6a985; }
+
+    .paper-note .note-place {
+      display: block;
+      margin-top: 8px;
+      font: italic 10px Georgia, serif;
+      color: #5b4d3f;
+    }
+
+    .paper-note .note-date {
+      display: block;
+      margin-top: 2px;
+      font: 9.5px/1.2 'Consolas', monospace;
+      color: rgba(75, 60, 42, 0.78);
+    }
+
+    .note-form {
+      max-width: 520px;
+      margin: 14px auto 0;
+      padding: 14px;
+      border: 1px solid #ffffff1a;
+      border-radius: 10px;
+      background: rgba(24, 22, 20, 0.9);
+      backdrop-filter: blur(4px);
+      display: grid;
+      grid-template-columns: 1fr 1fr 76px;
+      gap: 8px;
+    }
+
+    .note-form input,
+    .note-form textarea {
+      min-width: 0;
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #51483d;
+      border-radius: 4px;
+      background: #1b1917;
+      color: #f4efe6;
+      font: 12px Arial, sans-serif;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .note-form textarea {
+      grid-column: 1 / -1;
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .color-picker-row {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .color-picker-label {
+      font-size: 11px;
+      color: #c6b9a6;
+      margin-right: 2px;
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: var(--swatch, #f4e27a);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .color-swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px #d9a05b, 0 0 10px rgba(255, 202, 122, 0.45);
+      transform: scale(1.12);
+    }
+
+    .note-form button[type="submit"] {
+      grid-column: 1 / -1;
+      justify-self: center;
+      padding: 9px 18px;
+      border: 1px solid #9a7446;
+      border-radius: 4px;
+      color: #e9c58e;
+      background: #30251b;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .note-help,
+    .note-status {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #a69a89;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 520px) {
+      body { padding-top: 20px; }
+      .paper-note {
+        width: clamp(132px, 38vw, 165px);
+        min-height: 102px;
+        padding: 20px 10px 11px;
+        font-size: 11.5px;
+      }
+      .note-form {
+        grid-template-columns: 1fr 1fr 64px;
+        padding: 12px 10px;
+      }
+    }
   </style>
 </head>
 <body>
 
+  <!-- Camada onde os post-its são espalhados pela página -->
+  <div class="postit-wall" id="postitWall" aria-hidden="false"></div>
+
   <div class="app-wrapper">
-    <!-- Indicador superior apenas com OFF LINE / NO AR -->
     <div class="live-pill" id="livePill">
       <span class="dot"></span>
       <span id="liveLabel">OFF LINE</span>
     </div>
 
-    <!-- Fita Cassete Antiga (metade do tamanho) com carretéis girando -->
     <div class="cassette-stage" id="cassetteStage">
       <svg class="cassette-svg" viewBox="0 0 400 252">
         <defs>
-          <!-- Textura pontilhada da carcaça preta -->
           <pattern id="cassetteGrip" width="4" height="4" patternUnits="userSpaceOnUse">
             <rect width="4" height="4" fill="#171718"/>
             <circle cx="2" cy="2" r="1.15" fill="#2d2d30"/>
           </pattern>
-
           <linearGradient id="shellGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stop-color="#2c2c2e"/>
             <stop offset="12%" stop-color="#18181a"/>
             <stop offset="88%" stop-color="#141416"/>
             <stop offset="100%" stop-color="#262629"/>
           </linearGradient>
-
           <linearGradient id="goldBand" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#b59b57"/>
             <stop offset="50%" stop-color="#c9b06b"/>
             <stop offset="100%" stop-color="#a88e4c"/>
           </linearGradient>
-
           <clipPath id="labelClip">
             <polygon points="44,32 356,32 368,44 368,176 32,176 32,44"/>
           </clipPath>
         </defs>
 
-        <!-- Corpo principal da fita -->
         <rect x="6" y="6" width="388" height="240" rx="14" fill="url(#shellGrad)" stroke="#0c0c0d" stroke-width="3"/>
         <rect x="13" y="13" width="374" height="226" rx="10" fill="url(#cassetteGrip)" stroke="#353538" stroke-width="1.5"/>
 
-        <!-- Parafusos nos 4 cantos -->
         <g fill="#2e2e32" stroke="#0f0f10" stroke-width="1.2">
           <circle cx="21" cy="21" r="4.5"/><line x1="18.5" y1="21" x2="23.5" y2="21" stroke="#111"/>
           <circle cx="379" cy="21" r="4.5"/><line x1="376.5" y1="21" x2="381.5" y2="21" stroke="#111"/>
@@ -347,46 +535,34 @@
           <circle cx="379" cy="231" r="4.5"/><line x1="376.5" y1="231" x2="381.5" y2="231" stroke="#111"/>
         </g>
 
-        <!-- Adesivo retrô branco, vermelho e dourado -->
         <g clip-path="url(#labelClip)">
-          <!-- Parte superior creme/branca -->
           <rect x="32" y="32" width="336" height="58" fill="#f5f3ee"/>
-          <!-- Faixas vermelhas e douradas no meio -->
           <rect x="32" y="90" width="336" height="14" fill="#d93829"/>
           <rect x="32" y="104" width="336" height="8" fill="url(#goldBand)"/>
           <rect x="32" y="112" width="336" height="11" fill="#d93829"/>
           <rect x="32" y="123" width="336" height="8" fill="url(#goldBand)"/>
           <rect x="32" y="131" width="336" height="11" fill="#d93829"/>
-          <!-- Faixa inferior dourada -->
           <rect x="32" y="142" width="336" height="34" fill="url(#goldBand)"/>
 
-          <!-- Quadradinho lateral "A" e linhas pautadas -->
           <polygon points="44,44 66,44 70,48 70,78 44,78" fill="none" stroke="#333" stroke-width="1.3"/>
           <text x="57" y="66" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#333" text-anchor="middle">A</text>
           <line x1="80" y1="60" x2="352" y2="60" stroke="#555" stroke-width="1"/>
           <line x1="80" y1="78" x2="352" y2="78" stroke="#555" stroke-width="1"/>
 
-          <!-- Escrito "Garagem Pog" estilo caneta marcador na fita -->
           <text x="214" y="56" font-family="'Comic Sans MS', 'Brush Script MT', cursive, sans-serif"
                 font-size="21" font-weight="700" fill="#1b263b" text-anchor="middle" letter-spacing="0.5">
             Garagem Pog
           </text>
-          <!-- Nome da estação atual na linha de baixo -->
           <text id="tapeStationLabel" x="214" y="75" font-family="'Consolas', monospace"
                 font-size="11" font-weight="700" fill="#8c2d19" text-anchor="middle">
             ROCK ANTENNE LIVE
           </text>
         </g>
 
-        <!-- Moldura central dos carretéis e visor da fita -->
         <rect x="92" y="92" width="216" height="52" rx="26" fill="#171719" stroke="#0b0b0c" stroke-width="2.5"/>
-
-        <!-- Janela central transparente mostrando o rolo de fita magnética -->
         <rect x="155" y="101" width="90" height="34" rx="4" fill="#2b2725" stroke="#0c0c0d" stroke-width="2"/>
-        <!-- Rolo de fita magnética marrom escuro girando -->
         <circle cx="148" cy="118" r="32" fill="#261914" opacity="0.9"/>
         <circle cx="252" cy="118" r="26" fill="#261914" opacity="0.9"/>
-        <!-- Detalhe do visor central -->
         <rect x="195" y="101" width="10" height="34" fill="#18181a"/>
         <g fill="#777" font-size="7" font-family="monospace" text-anchor="middle">
           <text x="172" y="153">100</text>
@@ -394,7 +570,6 @@
           <text x="228" y="153">0</text>
         </g>
 
-        <!-- CARRETEL ESQUERDO (GIRA QUANDO TOCA) -->
         <g transform="translate(122, 118)">
           <circle cx="0" cy="0" r="20" fill="#111112" stroke="#3a3a3d" stroke-width="1.5"/>
           <g class="reel-spin">
@@ -409,7 +584,6 @@
           <circle cx="0" cy="0" r="9.5" fill="#1a1715"/>
         </g>
 
-        <!-- CARRETEL DIREITO (GIRA QUANDO TOCA) -->
         <g transform="translate(278, 118)">
           <circle cx="0" cy="0" r="20" fill="#111112" stroke="#3a3a3d" stroke-width="1.5"/>
           <g class="reel-spin">
@@ -424,11 +598,9 @@
           <circle cx="0" cy="0" r="9.5" fill="#1a1715"/>
         </g>
 
-        <!-- Trapézio inferior característico da fita cassete -->
         <polygon points="78,240 94,186 306,186 322,240" fill="#1d1d20" stroke="#0d0d0e" stroke-width="2.5"/>
         <polygon points="90,236 102,193 298,193 310,236" fill="url(#cassetteGrip)" stroke="#333336" stroke-width="1"/>
 
-        <!-- Furos inferiores de encaixe do toca-fitas -->
         <circle cx="122" cy="224" r="6.5" fill="#121110" stroke="#38383c" stroke-width="1.5"/>
         <rect x="150" y="218" width="11" height="10" rx="2.5" fill="#121110" stroke="#38383c" stroke-width="1.5"/>
         <rect x="239" y="218" width="11" height="10" rx="2.5" fill="#121110" stroke="#38383c" stroke-width="1.5"/>
@@ -437,7 +609,6 @@
       </svg>
     </div>
 
-    <!-- Controles discretos + barrinha de volume embaixo da fita -->
     <div class="deck-controls">
       <button class="deck-btn" id="btnPrev" title="Estação Anterior">&lt;</button>
       <button class="deck-btn play-pause-btn" id="btnPlayPause" title="Play / Pause">▶ PLAY</button>
@@ -449,23 +620,33 @@
       </div>
     </div>
 
-    <!-- Atalhos discretos das rádios -->
     <div class="bottom-hud">
       <div class="station-chips" id="stationChips"></div>
     </div>
   </div>
 
-
-
   <section class="mural" aria-label="Mural de recados da Garagem Pog">
     <div class="mural-title">Mural da Garagem</div>
-    <div class="mural-notes" id="muralNotes"><div class="mural-empty">Carregando os bilhetes...</div></div>
+    <div id="muralStatusSlot"></div>
+
     <form class="note-form" id="noteForm">
       <input name="nome" maxlength="40" placeholder="Seu nome ou apelido" aria-label="Nome ou apelido" required>
       <input name="cidade" maxlength="60" placeholder="Cidade" aria-label="Cidade" required>
       <input name="estado" maxlength="2" placeholder="UF" aria-label="Estado, UF" required>
       <textarea name="mensagem" maxlength="300" placeholder="Deixe seu recado para quem está ouvindo..." aria-label="Mensagem" required></textarea>
-      <div class="note-help">Seu bilhete aparece no mural assim que for enviado. Seja respeitoso com a comunidade!</div>
+
+      <div class="color-picker-row" role="radiogroup" aria-label="Cor do papel">
+        <span class="color-picker-label">Cor do papel:</span>
+        <button type="button" class="color-swatch active" data-color="amarelo" style="--swatch:#f4e27a" title="Amarelo" aria-label="Amarelo"></button>
+        <button type="button" class="color-swatch" data-color="creme" style="--swatch:#efe3c8" title="Creme" aria-label="Creme"></button>
+        <button type="button" class="color-swatch" data-color="rosa" style="--swatch:#f5c2cf" title="Rosa" aria-label="Rosa"></button>
+        <button type="button" class="color-swatch" data-color="verde" style="--swatch:#c9e4b5" title="Verde" aria-label="Verde"></button>
+        <button type="button" class="color-swatch" data-color="azul" style="--swatch:#bfe0f2" title="Azul" aria-label="Azul"></button>
+        <button type="button" class="color-swatch" data-color="lavanda" style="--swatch:#d9ccf2" title="Lavanda" aria-label="Lavanda"></button>
+        <button type="button" class="color-swatch" data-color="pessego" style="--swatch:#f6cfb0" title="Pêssego" aria-label="Pêssego"></button>
+      </div>
+
+      <div class="note-help">Seu bilhete ficará aguardando aprovação antes de aparecer no mural.</div>
       <button type="submit">Pregar meu bilhete</button>
       <div class="note-status" id="noteStatus" role="status" aria-live="polite"></div>
     </form>
@@ -475,43 +656,23 @@
 
   <script>
     const STATIONS = [
-      {
-        name: "Rock Antenne Live",
-        url: "https://stream.rockantenne.de/rockantenne/stream/mp3"
-      },
-      {
-        name: "Classic Rock Perlen",
-        url: "https://stream.rockantenne.de/classic-perlen/stream/mp3"
-      },
-      {
-        name: "Hard Rock Station",
-        url: "https://stream.rockantenne.de/rock-antenne-hard-rock/stream/mp3"
-      },
-      {
-        name: "Heavy Metal 24/7",
-        url: "https://stream.rockantenne.de/heavy-metal/stream/mp3"
-      },
-      {
-        name: "SomaFM Metal Detector",
-        url: "https://ice5.somafm.com/metal-128-mp3"
-      },
-      {
-        name: "Grunge & 90s Rock",
-        url: "https://stream.rockantenne.de/grunge/stream/mp3"
-      },
-      {
-        name: "Punk Rock Radio",
-        url: "https://stream.rockantenne.de/punkrock/stream/mp3"
-      },
-      {
-        name: "Blues Rock Session",
-        url: "https://stream.rockantenne.de/blues-rock/stream/mp3"
-      }
+      { name: "Rock Antenne Live", url: "https://stream.rockantenne.de/rockantenne/stream/mp3" },
+      { name: "Classic Rock Perlen", url: "https://stream.rockantenne.de/classic-perlen/stream/mp3" },
+      { name: "Hard Rock Station", url: "https://stream.rockantenne.de/rock-antenne-hard-rock/stream/mp3" },
+      { name: "Heavy Metal 24/7", url: "https://stream.rockantenne.de/heavy-metal/stream/mp3" },
+      { name: "SomaFM Metal Detector", url: "https://ice5.somafm.com/metal-128-mp3" },
+      { name: "Grunge & 90s Rock", url: "https://stream.rockantenne.de/grunge/stream/mp3" },
+      { name: "Punk Rock Radio", url: "https://stream.rockantenne.de/punkrock/stream/mp3" },
+      { name: "Blues Rock Session", url: "https://stream.rockantenne.de/blues-rock/stream/mp3" }
     ];
+
+    const PAPER_COLORS = ["amarelo", "creme", "rosa", "verde", "azul", "lavanda", "pessego"];
 
     let currentIdx = 0;
     let isPlaying = false;
     let lastVol = 85;
+    let selectedColor = "amarelo";
+    let cachedNotes = [];
 
     const audio = document.getElementById("radioAudio");
     const cassetteStage = document.getElementById("cassetteStage");
@@ -522,10 +683,13 @@
     const btnPlayPause = document.getElementById("btnPlayPause");
     const volSlider = document.getElementById("volSlider");
     const volIcon = document.getElementById("volIcon");
+    const postitWall = document.getElementById("postitWall");
+    const muralStatusSlot = document.getElementById("muralStatusSlot");
+    const noteForm = document.getElementById("noteForm");
+    const noteStatus = document.getElementById("noteStatus");
 
     audio.volume = 0.85;
 
-    // Clique mecânico discreto
     let clickCtx = null;
     function playDeckClick(freq = 150) {
       try {
@@ -554,23 +718,14 @@
       volIcon.textContent = num === 0 ? "🔇" : (num < 45 ? "🔉" : "🔊");
     }
 
-    volSlider.addEventListener("input", (e) => {
-      updateVolume(e.target.value);
-    });
-
+    volSlider.addEventListener("input", (e) => updateVolume(e.target.value));
     volIcon.addEventListener("click", () => {
       playDeckClick(170);
-      if (Number(volSlider.value) > 0) {
-        updateVolume(0);
-      } else {
-        updateVolume(lastVol || 85);
-      }
+      updateVolume(Number(volSlider.value) > 0 ? 0 : (lastVol || 85));
     });
 
     function updateStatusUI(state) {
-      const stName = STATIONS[currentIdx].name;
-      tapeStationLabel.textContent = stName.toUpperCase();
-
+      tapeStationLabel.textContent = STATIONS[currentIdx].name.toUpperCase();
       if (state === "playing") {
         cassetteStage.classList.add("playing");
         livePill.classList.add("on");
@@ -605,26 +760,18 @@
 
     function tuneToStation(idx, autoPlay = true) {
       currentIdx = (idx + STATIONS.length) % STATIONS.length;
-      const st = STATIONS[currentIdx];
-
-      tapeStationLabel.textContent = st.name.toUpperCase();
+      tapeStationLabel.textContent = STATIONS[currentIdx].name.toUpperCase();
       renderChips();
-
-      if (autoPlay) {
-        startRadio();
-      } else {
-        updateStatusUI("paused");
-      }
+      if (autoPlay) startRadio();
+      else updateStatusUI("paused");
     }
 
     function startRadio() {
       const st = STATIONS[currentIdx];
       updateStatusUI("loading");
-
       audio.pause();
       audio.src = st.url;
       audio.load();
-
       const p = audio.play();
       if (p !== undefined) {
         p.catch(() => {
@@ -642,92 +789,216 @@
       updateStatusUI("paused");
     }
 
-    // Controles discretos embaixo da fita: <  PLAY/PAUSE  >
-    document.getElementById("btnPrev").addEventListener("click", () => {
-      playDeckClick(180);
-      tuneToStation(currentIdx - 1, true);
+    document.getElementById("btnPrev").addEventListener("click", () => { playDeckClick(180); tuneToStation(currentIdx - 1, true); });
+    document.getElementById("btnNext").addEventListener("click", () => { playDeckClick(180); tuneToStation(currentIdx + 1, true); });
+    btnPlayPause.addEventListener("click", () => { playDeckClick(140); isPlaying ? pauseRadio() : startRadio(); });
+
+    audio.addEventListener("playing", () => { isPlaying = true; updateStatusUI("playing"); });
+    audio.addEventListener("waiting", () => { if (isPlaying) updateStatusUI("loading"); });
+    audio.addEventListener("error", () => { isPlaying = false; updateStatusUI("error"); });
+
+    // Seletor das 7 cores de papel
+    const swatches = Array.from(document.querySelectorAll(".color-swatch"));
+    swatches.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedColor = PAPER_COLORS.includes(btn.dataset.color) ? btn.dataset.color : "amarelo";
+        swatches.forEach((s) => s.classList.toggle("active", s === btn));
+      });
     });
 
-    document.getElementById("btnNext").addEventListener("click", () => {
-      playDeckClick(180);
-      tuneToStation(currentIdx + 1, true);
-    });
+    // Formata a data criado_em do Supabase em pt-BR
+    function formatNoteDate(isoString) {
+      if (!isoString) return "";
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "America/Sao_Paulo"
+      }).format(date);
+    }
 
-    btnPlayPause.addEventListener("click", () => {
-      playDeckClick(140);
-      if (isPlaying) {
-        pauseRadio();
-      } else {
-        startRadio();
+    // Gerador determinístico para manter a parede estável entre reloads
+    function hashSeed(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
       }
-    });
+      return h >>> 0;
+    }
 
-    audio.addEventListener("playing", () => {
-      isPlaying = true;
-      updateStatusUI("playing");
-    });
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
 
-    audio.addEventListener("waiting", () => {
-      if (isPlaying) updateStatusUI("loading");
-    });
+    function intersects(a, b, pad = 0) {
+      return !(
+        a.right + pad < b.left ||
+        a.left - pad > b.right ||
+        a.bottom + pad < b.top ||
+        a.top - pad > b.bottom
+      );
+    }
 
-    audio.addEventListener("error", () => {
-      isPlaying = false;
-      updateStatusUI("error");
-    });
+    function renderWallNotes(notes) {
+      postitWall.replaceChildren();
+      if (!notes.length) return;
 
+      const wallW = document.documentElement.clientWidth;
+      const appRect = document.querySelector(".app-wrapper").getBoundingClientRect();
+      const formRect = noteForm.getBoundingClientRect();
+      const scrollY = window.scrollY || 0;
 
+      const safeZones = [
+        {
+          left: appRect.left - 18,
+          right: appRect.right + 18,
+          top: appRect.top + scrollY - 14,
+          bottom: appRect.bottom + scrollY + 18
+        },
+        {
+          left: formRect.left - 18,
+          right: formRect.right + 18,
+          top: formRect.top + scrollY - 22,
+          bottom: formRect.bottom + scrollY + 24
+        }
+      ];
 
-    // Mural compartilhado da Garagem Pog.
+      const rowsEstimate = Math.ceil(notes.length / 4);
+      const minWallHeight = Math.max(
+        document.body.scrollHeight,
+        window.innerHeight,
+        formRect.bottom + scrollY + rowsEstimate * 115
+      );
+      postitWall.style.height = `${minWallHeight}px`;
+
+      const placedRects = [];
+
+      notes.forEach((note, index) => {
+        const key = `${note.criado_em || index}|${note.nome}|${note.mensagem.slice(0, 24)}`;
+        const rng = mulberry32(hashSeed(key));
+        const color = PAPER_COLORS.includes(note.cor)
+          ? note.cor
+          : PAPER_COLORS[index % PAPER_COLORS.length];
+
+        const paper = document.createElement("article");
+        paper.className = "paper-note";
+        paper.dataset.color = color;
+        paper.style.setProperty("--tilt", `${(rng() * 11 - 5.5).toFixed(2)}deg`);
+        paper.style.setProperty("--tape-tilt", `${(rng() * 12 - 6).toFixed(1)}deg`);
+        paper.style.zIndex = String(1 + (index % 5));
+
+        const message = document.createElement("div");
+        message.textContent = note.mensagem;
+        const place = document.createElement("span");
+        place.className = "note-place";
+        place.textContent = `— ${note.nome} · ${note.cidade}/${note.estado}`;
+
+        const formattedDate = formatNoteDate(note.criado_em);
+        if (formattedDate) {
+          const dateEl = document.createElement("span");
+          dateEl.className = "note-date";
+          dateEl.textContent = formattedDate;
+          paper.append(message, place, dateEl);
+        } else {
+          paper.append(message, place);
+        }
+
+        postitWall.appendChild(paper);
+
+        const w = paper.offsetWidth || 170;
+        const h = paper.offsetHeight || 120;
+        const maxX = Math.max(8, wallW - w - 8);
+        const maxY = Math.max(120, minWallHeight - h - 14);
+
+        let chosenX = 8;
+        let chosenY = 12;
+        let found = false;
+
+        for (let attempt = 0; attempt < 90; attempt++) {
+          const x = 8 + rng() * maxX;
+          const y = 12 + rng() * maxY;
+          const candidate = { left: x, right: x + w, top: y, bottom: y + h };
+
+          const hitsSafe = safeZones.some((z) => intersects(candidate, z, 8));
+          if (hitsSafe) continue;
+
+          const overlapCount = placedRects.filter((r) => intersects(candidate, r, -24)).length;
+          if (overlapCount <= 2) {
+            chosenX = x;
+            chosenY = y;
+            found = true;
+            break;
+          }
+        }
+
+        if (!found) {
+          const side = index % 2 === 0 ? 8 : Math.max(8, wallW - w - 8);
+          const belowY = formRect.bottom + scrollY + 28 + Math.floor(index / 2) * 42;
+          chosenX = side;
+          chosenY = Math.min(maxY, belowY);
+        }
+
+        paper.style.left = `${Math.round(chosenX)}px`;
+        paper.style.top = `${Math.round(chosenY)}px`;
+        placedRects.push({ left: chosenX, right: chosenX + w, top: chosenY, bottom: chosenY + h });
+      });
+    }
+
+    // Mural compartilhado da Garagem Pog
     const SUPABASE_URL = "https://xpgcgqdnvhfiavwroytu.supabase.co";
     const SUPABASE_KEY = "sb_publishable_rnIoxuSXblWMpFN1ulyBAQ__IbTE7sf";
-    const muralNotes = document.getElementById("muralNotes");
-    const noteForm = document.getElementById("noteForm");
-    const noteStatus = document.getElementById("noteStatus");
-    // A chave sb_publishable_ é enviada no cabeçalho apikey.
-    // Não usar Authorization: Bearer com uma chave publishable.
     const apiHeaders = {
-      apikey: SUPABASE_KEY
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`
     };
 
+    async function fetchNotesFromSupabase() {
+      const withColorUrl = `${SUPABASE_URL}/rest/v1/recados?select=nome,cidade,estado,mensagem,cor,criado_em&order=criado_em.desc&limit=60`;
+      let res = await fetch(withColorUrl, { headers: apiHeaders });
+
+      if (!res.ok && res.status === 400) {
+        const fallbackUrl = `${SUPABASE_URL}/rest/v1/recados?select=nome,cidade,estado,mensagem,criado_em&order=criado_em.desc&limit=60`;
+        res = await fetch(fallbackUrl, { headers: apiHeaders });
+      }
+      if (!res.ok) {
+        const detail = await res.text();
+        throw new Error(`Erro ${res.status} ao carregar: ${detail}`);
+      }
+      return res.json();
+    }
+
     async function loadNotes() {
+      muralStatusSlot.innerHTML = `<div class="mural-empty">Carregando os bilhetes...</div>`;
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/recados?select=nome,cidade,estado,mensagem,criado_em&order=criado_em.desc&limit=30`, {
-          headers: apiHeaders
-        });
-        if (!response.ok) {
-          const detail = await response.text();
-          throw new Error(`Erro ${response.status} ao carregar: ${detail}`);
-        }
-        const notes = await response.json();
-        muralNotes.replaceChildren();
-        if (!notes.length) {
-          const empty = document.createElement("div");
-          empty.className = "mural-empty";
-          empty.textContent = "O mural está quietinho por enquanto. Deixe o primeiro bilhete!";
-          muralNotes.appendChild(empty);
+        cachedNotes = await fetchNotesFromSupabase();
+        if (!cachedNotes.length) {
+          muralStatusSlot.innerHTML = `<div class="mural-empty">O mural está quietinho por enquanto. Deixe o primeiro bilhete!</div>`;
+          postitWall.replaceChildren();
           return;
         }
-        notes.forEach(note => {
-          const paper = document.createElement("article");
-          paper.className = "paper-note";
-          const message = document.createElement("div");
-          message.textContent = note.mensagem;
-          const place = document.createElement("span");
-          place.className = "note-place";
-          place.textContent = `— ${note.nome} · ${note.cidade}/${note.estado}`;
-          paper.append(message, place);
-          muralNotes.appendChild(paper);
-        });
+        muralStatusSlot.replaceChildren();
+        requestAnimationFrame(() => renderWallNotes(cachedNotes));
       } catch (error) {
-        muralNotes.replaceChildren();
-        const msg = document.createElement("div");
-        msg.className = "mural-empty";
-        msg.textContent = "Não foi possível carregar o mural agora. Verifique as permissões do Supabase.";
-        muralNotes.appendChild(msg);
+        muralStatusSlot.innerHTML = `<div class="mural-empty">Não foi possível carregar o mural agora. Verifique as permissões do Supabase.</div>`;
         console.error("Mural Garagem Pog:", error);
       }
     }
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (cachedNotes.length) renderWallNotes(cachedNotes);
+      }, 150);
+    });
 
     noteForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -740,24 +1011,43 @@
         noteStatus.textContent = "Preencha os campos e informe a UF com duas letras.";
         return;
       }
+
       const submit = noteForm.querySelector("button[type=submit]");
       submit.disabled = true;
       noteStatus.textContent = "Enviando seu bilhete...";
+
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/recados`, {
+        let response = await fetch(`${SUPABASE_URL}/rest/v1/recados`, {
           method: "POST",
           headers: {
             ...apiHeaders,
             "Content-Type": "application/json",
             Prefer: "return=minimal"
           },
-          body: JSON.stringify({ nome, cidade, estado, mensagem })
+          body: JSON.stringify({ nome, cidade, estado, mensagem, cor: selectedColor })
         });
+
+        // Se a coluna 'cor' ainda não existir no Supabase, tenta salvar sem ela
+        if (!response.ok && response.status === 400) {
+          response = await fetch(`${SUPABASE_URL}/rest/v1/recados`, {
+            method: "POST",
+            headers: {
+              ...apiHeaders,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal"
+            },
+            body: JSON.stringify({ nome, cidade, estado, mensagem })
+          });
+        }
+
         if (!response.ok) {
           const detail = await response.text();
           throw new Error(`Erro ${response.status}: ${detail}`);
         }
+
         noteForm.reset();
+        selectedColor = "amarelo";
+        swatches.forEach((s) => s.classList.toggle("active", s.dataset.color === "amarelo"));
         noteStatus.textContent = "Bilhete publicado! Obrigado por participar da Garagem Pog!";
         await loadNotes();
       } catch (error) {
@@ -769,9 +1059,6 @@
     });
 
     loadNotes();
-
-
-    // Inicializa
     tuneToStation(0, false);
   </script>
 </body>
