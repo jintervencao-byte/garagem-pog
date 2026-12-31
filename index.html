@@ -678,19 +678,26 @@
 
 
 
-    // Mural compartilhado da Garagem Pog (chave pública protegida por RLS no Supabase).
+    // Mural compartilhado da Garagem Pog.
     const SUPABASE_URL = "https://xpgcgqdnvhfiavwroytu.supabase.co";
     const SUPABASE_KEY = "sb_publishable_rnIoxuSXblWMpFN1ulyBAQ__IbTE7sf";
     const muralNotes = document.getElementById("muralNotes");
     const noteForm = document.getElementById("noteForm");
     const noteStatus = document.getElementById("noteStatus");
+    const apiHeaders = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`
+    };
 
     async function loadNotes() {
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/recados?select=nome,cidade,estado,mensagem,criado_em&aprovado=eq.true&order=criado_em.desc&limit=30`, {
-          headers: { apikey: SUPABASE_KEY }
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/recados?select=nome,cidade,estado,mensagem,criado_em&order=criado_em.desc&limit=30`, {
+          headers: apiHeaders
         });
-        if (!response.ok) throw new Error("Não foi possível carregar os bilhetes.");
+        if (!response.ok) {
+          const detail = await response.text();
+          throw new Error(`Erro ${response.status} ao carregar: ${detail}`);
+        }
         const notes = await response.json();
         muralNotes.replaceChildren();
         if (!notes.length) {
@@ -715,9 +722,9 @@
         muralNotes.replaceChildren();
         const msg = document.createElement("div");
         msg.className = "mural-empty";
-        msg.textContent = "Não foi possível carregar o mural agora. Tente novamente mais tarde.";
+        msg.textContent = "Não foi possível carregar o mural agora. Verifique as permissões do Supabase.";
         muralNotes.appendChild(msg);
-        console.error(error);
+        console.error("Mural Garagem Pog:", error);
       }
     }
 
@@ -739,21 +746,22 @@
         const response = await fetch(`${SUPABASE_URL}/rest/v1/recados`, {
           method: "POST",
           headers: {
-            apikey: SUPABASE_KEY,
+            ...apiHeaders,
             "Content-Type": "application/json",
             Prefer: "return=minimal"
           },
-          body: JSON.stringify({ nome, cidade, estado, mensagem, aprovado: false })
+          body: JSON.stringify({ nome, cidade, estado, mensagem })
         });
         if (!response.ok) {
           const detail = await response.text();
-          throw new Error(detail || "Falha ao enviar o recado.");
+          throw new Error(`Erro ${response.status}: ${detail}`);
         }
         noteForm.reset();
-        noteStatus.textContent = "Bilhete enviado! Ele aparecerá depois da aprovação. Obrigado por participar!";
+        noteStatus.textContent = "Bilhete publicado! Obrigado por participar da Garagem Pog!";
+        await loadNotes();
       } catch (error) {
-        noteStatus.textContent = "Não foi possível enviar agora. Tente novamente mais tarde.";
-        console.error(error);
+        noteStatus.textContent = "Não foi possível enviar. " + (error.message || "Tente novamente mais tarde.");
+        console.error("Envio do mural Garagem Pog:", error);
       } finally {
         submit.disabled = false;
       }
