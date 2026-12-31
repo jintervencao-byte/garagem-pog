@@ -465,7 +465,7 @@
       <input name="cidade" maxlength="60" placeholder="Cidade" aria-label="Cidade" required>
       <input name="estado" maxlength="2" placeholder="UF" aria-label="Estado, UF" required>
       <textarea name="mensagem" maxlength="300" placeholder="Deixe seu recado para quem está ouvindo..." aria-label="Mensagem" required></textarea>
-      <div class="note-help">Seu bilhete ficará aguardando aprovação antes de aparecer no mural.</div>
+      <div class="note-help">Seu bilhete aparece no mural assim que for enviado. Seja respeitoso com a comunidade!</div>
       <button type="submit">Pregar meu bilhete</button>
       <div class="note-status" id="noteStatus" role="status" aria-live="polite"></div>
     </form>
@@ -684,9 +684,10 @@
     const muralNotes = document.getElementById("muralNotes");
     const noteForm = document.getElementById("noteForm");
     const noteStatus = document.getElementById("noteStatus");
+    // A chave sb_publishable_ é enviada no cabeçalho apikey.
+    // Não usar Authorization: Bearer com uma chave publishable.
     const apiHeaders = {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`
+      apikey: SUPABASE_KEY
     };
 
     async function loadNotes() {
