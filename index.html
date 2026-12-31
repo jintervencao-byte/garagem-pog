@@ -47,11 +47,11 @@
 
     .app-wrapper {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       padding: 12px;
       border-radius: 18px;
       background: radial-gradient(circle at center, rgba(18, 17, 16, 0.78) 0%, rgba(18, 17, 16, 0.35) 75%, transparent 100%);
@@ -153,39 +153,41 @@
 
     .deck-controls {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      background: rgba(20, 19, 17, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 2px 7px;
-      border-radius: 10px;
+      gap: 10px;
+      background: rgba(20, 19, 17, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 12px;
+      border-radius: 16px;
     }
 
     .deck-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: #9e968c;
-      height: 20px;
-      min-width: 22px;
-      padding: 0 6px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 600;
+      background: rgba(34, 31, 28, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d6cec7;
+      height: 52px;
+      min-width: 56px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 24px;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, color 0.15s ease, transform 0.06s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
     }
 
     .deck-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 183, 77, 0.35);
       color: #f4efe6;
     }
 
     .deck-btn:active:not(:disabled) {
-      transform: scale(0.92);
+      transform: scale(0.94);
     }
 
     .deck-btn:disabled {
@@ -194,44 +196,47 @@
     }
 
     .deck-btn.play-pause-btn {
-      min-width: 54px;
-      font-size: 9px;
-      letter-spacing: 0.5px;
-      color: #d9a05b;
+      min-width: 148px;
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      color: #f0b869;
+      border-color: rgba(217, 160, 91, 0.35);
+      background: rgba(54, 41, 29, 0.85);
     }
 
     .deck-btn.play-pause-btn:hover:not(:disabled) {
-      background: rgba(255, 183, 77, 0.1);
-      color: #ffca7a;
+      background: rgba(255, 183, 77, 0.18);
+      color: #ffdc9e;
     }
 
     .deck-btn.shuffle-btn {
-      font-size: 11px;
-      color: #b89f7d;
+      min-width: 64px;
+      font-size: 28px;
+      color: #d8b584;
     }
 
     .deck-btn.shuffle-btn:hover:not(:disabled) {
-      background: rgba(255, 183, 77, 0.1);
-      color: #ffca7a;
+      background: rgba(255, 183, 77, 0.16);
+      color: #ffdc9e;
     }
 
     .vol-divider {
-      width: 1px;
-      height: 12px;
+      width: 100%;
+      height: 1px;
       background: rgba(255, 255, 255, 0.09);
-      margin: 0 2px;
+      margin: 0;
     }
 
     .vol-box {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding-left: 2px;
+      gap: 8px;
+      padding: 2px 4px;
     }
 
     .vol-icon {
-      font-size: 9px;
-      color: #8f887f;
+      font-size: 15px;
+      color: #a99f94;
       cursor: pointer;
       line-height: 1;
     }
@@ -243,10 +248,10 @@
     .vol-slider {
       -webkit-appearance: none;
       appearance: none;
-      width: 54px;
-      height: 3px;
+      width: 110px;
+      height: 5px;
       background: #332e29;
-      border-radius: 2px;
+      border-radius: 3px;
       outline: none;
       cursor: pointer;
     }
@@ -254,8 +259,8 @@
     .vol-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 9px;
-      height: 9px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: #c98e48;
       cursor: pointer;
@@ -264,12 +269,12 @@
 
     .vol-slider::-webkit-slider-thumb:hover {
       background: #ffb74d;
-      transform: scale(1.2);
+      transform: scale(1.15);
     }
 
     .vol-slider::-moz-range-thumb {
-      width: 9px;
-      height: 9px;
+      width: 15px;
+      height: 15px;
       border: none;
       border-radius: 50%;
       background: #c98e48;
@@ -523,6 +528,16 @@
 
     @media (max-width: 520px) {
       body { padding-top: 20px; }
+      .deck-btn {
+        height: 48px;
+        min-width: 48px;
+        font-size: 22px;
+        padding: 0 10px;
+      }
+      .deck-btn.play-pause-btn {
+        min-width: 118px;
+        font-size: 14px;
+      }
       .paper-note {
         width: clamp(132px, 38vw, 165px);
         min-height: 102px;
