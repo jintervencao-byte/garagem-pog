@@ -291,7 +291,15 @@
       font: 600 12px Georgia, serif;
       letter-spacing: 2px;
       text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .mural-subtitle {
+      text-align: center;
+      color: #e3b878;
+      font-size: 12px;
       margin-bottom: 10px;
+      letter-spacing: 0.2px;
     }
 
     .mural-empty {
@@ -467,7 +475,6 @@
       cursor: pointer;
     }
 
-    .note-help,
     .note-status {
       grid-column: 1 / -1;
       text-align: center;
@@ -627,6 +634,7 @@
 
   <section class="mural" aria-label="Mural de recados da Garagem Pog">
     <div class="mural-title">Mural da Garagem</div>
+    <p class="mural-subtitle">Escreva o que quiser e pra quem quiser! 😎</p>
     <div id="muralStatusSlot"></div>
 
     <form class="note-form" id="noteForm">
@@ -646,7 +654,6 @@
         <button type="button" class="color-swatch" data-color="pessego" style="--swatch:#f6cfb0" title="Pêssego" aria-label="Pêssego"></button>
       </div>
 
-      <div class="note-help">Escreva o que quiser e pra quem quiser! 😎</div>
       <button type="submit">Pregar meu bilhete</button>
       <div class="note-status" id="noteStatus" role="status" aria-live="polite"></div>
     </form>
