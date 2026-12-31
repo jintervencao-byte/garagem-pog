@@ -260,6 +260,42 @@
       border-color: rgba(255, 183, 77, 0.55);
       color: #ffca7a;
     }
+
+
+    /* Mural comunitário: bilhetes de papel ao redor da rádio */
+    .mural {
+      width: min(100%, 860px);
+      margin: 22px auto 0;
+      padding: 4px 8px 20px;
+      color: #e9dfcf;
+    }
+    .mural-title { text-align:center; color:#c6a779; font: 600 12px Georgia,serif; letter-spacing:2px; text-transform:uppercase; margin-bottom:12px; }
+    .mural-notes { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:18px 22px; }
+    .paper-note {
+      position:relative; width: min(210px, 44vw); min-height:112px; padding:18px 14px 13px;
+      color:#342b22; font-family: Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.35;
+      background: repeating-linear-gradient(0deg, rgba(110,83,48,.035) 0 1px, transparent 1px 4px), #e8d9b8;
+      border:1px solid rgba(85,62,35,.18); box-shadow:2px 7px 13px rgba(0,0,0,.38);
+      transform:rotate(var(--tilt, -2deg)); overflow-wrap:anywhere;
+    }
+    .paper-note:nth-child(3n+2){background-color:#e6d7c8;--tilt:2.5deg}
+    .paper-note:nth-child(3n){background-color:#d9dfc8;--tilt:-1.5deg}
+    .paper-note:nth-child(4n){background-color:#ead9a9;--tilt:3deg}
+    .paper-note::before { content:""; position:absolute; top:5px; left:50%; width:9px; height:9px; border-radius:50%; transform:translateX(-50%); background:radial-gradient(circle at 35% 30%,#fff6d8 0 12%,#b84d38 28%,#762b22 75%); box-shadow:0 2px 3px #0008; }
+    .paper-note .note-place { display:block; margin-top:7px; font:italic 10px Georgia,serif; color:#65594a; }
+    .mural-empty { text-align:center; color:#958a7c; font:italic 12px Georgia,serif; padding:10px; }
+    .note-form { max-width:520px; margin:20px auto 0; padding:14px; border-top:1px solid #ffffff18; display:grid; grid-template-columns:1fr 1fr 76px; gap:8px; }
+    .note-form input,.note-form textarea { min-width:0; width:100%; padding:9px 10px; border:1px solid #51483d; border-radius:4px; background:#1b1917; color:#f4efe6; font:12px Arial,sans-serif; user-select:text; -webkit-user-select:text; }
+    .note-form textarea { grid-column:1/-1; min-height:70px; resize:vertical; }
+    .note-form button { grid-column:1/-1; justify-self:center; padding:9px 18px; border:1px solid #9a7446; border-radius:4px; color:#e9c58e; background:#30251b; font-size:12px; }
+    .note-help,.note-status { grid-column:1/-1; text-align:center; color:#a69a89; font-size:10px; line-height:1.4; }
+    @media (max-width:520px) {
+      .mural { margin-top:18px; padding-inline:2px; }
+      .mural-notes { gap:12px 10px; }
+      .paper-note { width: min(165px, 44vw); min-height:105px; padding:17px 10px 10px; font-size:12px; }
+      .note-form { grid-template-columns:1fr 1fr 64px; padding:12px 4px; }
+    }
+
   </style>
 </head>
 <body>
@@ -418,6 +454,22 @@
       <div class="station-chips" id="stationChips"></div>
     </div>
   </div>
+
+
+
+  <section class="mural" aria-label="Mural de recados da Garagem Pog">
+    <div class="mural-title">Mural da Garagem</div>
+    <div class="mural-notes" id="muralNotes"><div class="mural-empty">Carregando os bilhetes...</div></div>
+    <form class="note-form" id="noteForm">
+      <input name="nome" maxlength="40" placeholder="Seu nome ou apelido" aria-label="Nome ou apelido" required>
+      <input name="cidade" maxlength="60" placeholder="Cidade" aria-label="Cidade" required>
+      <input name="estado" maxlength="2" placeholder="UF" aria-label="Estado, UF" required>
+      <textarea name="mensagem" maxlength="300" placeholder="Deixe seu recado para quem está ouvindo..." aria-label="Mensagem" required></textarea>
+      <div class="note-help">Seu bilhete ficará aguardando aprovação antes de aparecer no mural.</div>
+      <button type="submit">Pregar meu bilhete</button>
+      <div class="note-status" id="noteStatus" role="status" aria-live="polite"></div>
+    </form>
+  </section>
 
   <audio id="radioAudio" preload="none"></audio>
 
@@ -623,6 +675,93 @@
       isPlaying = false;
       updateStatusUI("error");
     });
+
+
+
+    // Mural compartilhado da Garagem Pog (chave pública protegida por RLS no Supabase).
+    const SUPABASE_URL = "https://xpgcgqdnvhfiavwroytu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_rnIoxuSXblWMpFN1ulyBAQ__IbTE7sf";
+    const muralNotes = document.getElementById("muralNotes");
+    const noteForm = document.getElementById("noteForm");
+    const noteStatus = document.getElementById("noteStatus");
+
+    async function loadNotes() {
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/recados?select=nome,cidade,estado,mensagem,criado_em&aprovado=eq.true&order=criado_em.desc&limit=30`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        if (!response.ok) throw new Error("Não foi possível carregar os bilhetes.");
+        const notes = await response.json();
+        muralNotes.replaceChildren();
+        if (!notes.length) {
+          const empty = document.createElement("div");
+          empty.className = "mural-empty";
+          empty.textContent = "O mural está quietinho por enquanto. Deixe o primeiro bilhete!";
+          muralNotes.appendChild(empty);
+          return;
+        }
+        notes.forEach(note => {
+          const paper = document.createElement("article");
+          paper.className = "paper-note";
+          const message = document.createElement("div");
+          message.textContent = note.mensagem;
+          const place = document.createElement("span");
+          place.className = "note-place";
+          place.textContent = `— ${note.nome} · ${note.cidade}/${note.estado}`;
+          paper.append(message, place);
+          muralNotes.appendChild(paper);
+        });
+      } catch (error) {
+        muralNotes.replaceChildren();
+        const msg = document.createElement("div");
+        msg.className = "mural-empty";
+        msg.textContent = "Não foi possível carregar o mural agora. Tente novamente mais tarde.";
+        muralNotes.appendChild(msg);
+        console.error(error);
+      }
+    }
+
+    noteForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(noteForm);
+      const nome = String(data.get("nome") || "").trim();
+      const cidade = String(data.get("cidade") || "").trim();
+      const estado = String(data.get("estado") || "").trim().toUpperCase();
+      const mensagem = String(data.get("mensagem") || "").trim();
+      if (!nome || !cidade || !/^[A-Z]{2}$/.test(estado) || !mensagem) {
+        noteStatus.textContent = "Preencha os campos e informe a UF com duas letras.";
+        return;
+      }
+      const submit = noteForm.querySelector("button[type=submit]");
+      submit.disabled = true;
+      noteStatus.textContent = "Enviando seu bilhete...";
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/recados`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({ nome, cidade, estado, mensagem, aprovado: false })
+        });
+        if (!response.ok) {
+          const detail = await response.text();
+          throw new Error(detail || "Falha ao enviar o recado.");
+        }
+        noteForm.reset();
+        noteStatus.textContent = "Bilhete enviado! Ele aparecerá depois da aprovação. Obrigado por participar!";
+      } catch (error) {
+        noteStatus.textContent = "Não foi possível enviar agora. Tente novamente mais tarde.";
+        console.error(error);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    loadNotes();
+
 
     // Inicializa
     tuneToStation(0, false);
