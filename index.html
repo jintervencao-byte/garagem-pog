@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Garagem Pog - Rádio Online</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #252220 0%, #121110 100%);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #f4efe6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 14px 24px;
+      overflow-x: hidden;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Indicador superior minimalista: apenas OFF LINE / NO AR */
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 4px 12px;
+      border-radius: 16px;
+      background: #181715;
+      border: 1px solid #302b25;
+      color: #9aa0a6;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .live-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #757575;
+    }
+
+    .live-pill.on {
+      border-color: rgba(255, 82, 82, 0.5);
+      color: #ff8a80;
+      background: rgba(183, 28, 28, 0.22);
+    }
+
+    .live-pill.on .dot {
+      background: #ff5252;
+      box-shadow: 0 0 6px #ff5252;
+      animation: blinkDot 1.2s infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Fita Cassete na metade do tamanho original (~260px) */
+    .cassette-stage {
+      width: 100%;
+      max-width: 260px;
+      position: relative;
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.85));
+      margin: 2px 0;
+    }
+
+    .cassette-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animação dos carretéis girando como no toca-fitas */
+    .reel-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinTape 2.6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .cassette-stage.playing .reel-spin {
+      animation-play-state: running;
+    }
+
+    @keyframes spinTape {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(-360deg); }
+    }
+
+    /* Controles minimalistas + barrinha de volume discreta embaixo da fita */
+    .deck-controls {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(20, 19, 17, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .deck-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #9e968c;
+      height: 20px;
+      min-width: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.06s ease;
+    }
+
+    .deck-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f4efe6;
+    }
+
+    .deck-btn:active {
+      transform: scale(0.92);
+    }
+
+    .deck-btn.play-pause-btn {
+      min-width: 54px;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      color: #d9a05b;
+    }
+
+    .deck-btn.play-pause-btn:hover {
+      background: rgba(255, 183, 77, 0.1);
+      color: #ffca7a;
+    }
+
+    /* Separador e barrinha de volume discreta */
+    .vol-divider {
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.09);
+      margin: 0 2px;
+    }
+
+    .vol-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding-left: 2px;
+    }
+
+    .vol-icon {
+      font-size: 9px;
+      color: #8f887f;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .vol-icon:hover {
+      color: #ffb74d;
+    }
+
+    .vol-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 54px;
+      height: 3px;
+      background: #332e29;
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #c98e48;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .vol-slider::-webkit-slider-thumb:hover {
+      background: #ffb74d;
+      transform: scale(1.2);
+    }
+
+    .vol-slider::-moz-range-thumb {
+      width: 9px;
+      height: 9px;
+      border: none;
+      border-radius: 50%;
+      background: #c98e48;
+      cursor: pointer;
+    }
+
+    /* Atalhos super discretos das rádios */
+    .bottom-hud {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .station-chips {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .chip {
+      background: rgba(28, 26, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #8f887f;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 9.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      border-color: rgba(255, 183, 77, 0.35);
+      color: #d6cfc7;
+    }
+
+    .chip.active {
+      background: rgba(200, 109, 45, 0.28);
+      border-color: rgba(255, 183, 77, 0.55);
+      color: #ffca7a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <!-- Indicador superior apenas com OFF LINE / NO AR -->
+    <div class="live-pill" id="livePill">
+      <span class="dot"></span>
+      <span id="liveLabel">OFF LINE</span>
+    </div>
+
+    <!-- Fita Cassete Antiga (metade do tamanho) com carretéis girando -->
+    <div class="cassette-stage" id="cassetteStage">
+      <svg class="cassette-svg" viewBox="0 0 400 252">
+        <defs>
+          <!-- Textura pontilhada da carcaça preta -->
+          <pattern id="cassetteGrip" width="4" height="4" patternUnits="userSpaceOnUse">
+            <rect width="4" height="4" fill="#171718"/>
+            <circle cx="2" cy="2" r="1.15" fill="#2d2d30"/>
+          </pattern>
+
+          <linearGradient id="shellGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2c2c2e"/>
+            <stop offset="12%" stop-color="#18181a"/>
+            <stop offset="88%" stop-color="#141416"/>
+            <stop offset="100%" stop-color="#262629"/>
+          </linearGradient>
+
+          <linearGradient id="goldBand" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b59b57"/>
+            <stop offset="50%" stop-color="#c9b06b"/>
+            <stop offset="100%" stop-color="#a88e4c"/>
+          </linearGradient>
+
+          <clipPath id="labelClip">
+            <polygon points="44,32 356,32 368,44 368,176 32,176 32,44"/>
+          </clipPath>
+        </defs>
+
+        <!-- Corpo principal da fita -->
+        <rect x="6" y="6" width="388" height="240" rx="14" fill="url(#shellGrad)" stroke="#0c0c0d" stroke-width="3"/>
+        <rect x="13" y="13" width="374" height="226" rx="10" fill="url(#cassetteGrip)" stroke="#353538" stroke-width="1.5"/>
+
+        <!-- Parafusos nos 4 cantos -->
+        <g fill="#2e2e32" stroke="#0f0f10" stroke-width="1.2">
+          <circle cx="21" cy="21" r="4.5"/><line x1="18.5" y1="21" x2="23.5" y2="21" stroke="#111"/>
+          <circle cx="379" cy="21" r="4.5"/><line x1="376.5" y1="21" x2="381.5" y2="21" stroke="#111"/>
+          <circle cx="21" cy="231" r="4.5"/><line x1="18.5" y1="231" x2="23.5" y2="231" stroke="#111"/>
+          <circle cx="379" cy="231" r="4.5"/><line x1="376.5" y1="231" x2="381.5" y2="231" stroke="#111"/>
+        </g>
+
+        <!-- Adesivo retrô branco, vermelho e dourado -->
+        <g clip-path="url(#labelClip)">
+          <!-- Parte superior creme/branca -->
+          <rect x="32" y="32" width="336" height="58" fill="#f5f3ee"/>
+          <!-- Faixas vermelhas e douradas no meio -->
+          <rect x="32" y="90" width="336" height="14" fill="#d93829"/>
+          <rect x="32" y="104" width="336" height="8" fill="url(#goldBand)"/>
+          <rect x="32" y="112" width="336" height="11" fill="#d93829"/>
+          <rect x="32" y="123" width="336" height="8" fill="url(#goldBand)"/>
+          <rect x="32" y="131" width="336" height="11" fill="#d93829"/>
+          <!-- Faixa inferior dourada -->
+          <rect x="32" y="142" width="336" height="34" fill="url(#goldBand)"/>
+
+          <!-- Quadradinho lateral "A" e linhas pautadas -->
+          <polygon points="44,44 66,44 70,48 70,78 44,78" fill="none" stroke="#333" stroke-width="1.3"/>
+          <text x="57" y="66" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#333" text-anchor="middle">A</text>
+          <line x1="80" y1="60" x2="352" y2="60" stroke="#555" stroke-width="1"/>
+          <line x1="80" y1="78" x2="352" y2="78" stroke="#555" stroke-width="1"/>
+
+          <!-- Escrito "Garagem Pog" estilo caneta marcador na fita -->
+          <text x="214" y="56" font-family="'Comic Sans MS', 'Brush Script MT', cursive, sans-serif"
+                font-size="21" font-weight="700" fill="#1b263b" text-anchor="middle" letter-spacing="0.5">
+            Garagem Pog
+          </text>
+          <!-- Nome da estação atual na linha de baixo -->
+          <text id="tapeStationLabel" x="214" y="75" font-family="'Consolas', monospace"
+                font-size="11" font-weight="700" fill="#8c2d19" text-anchor="middle">
+            ROCK ANTENNE LIVE
+          </text>
+        </g>
+
+        <!-- Moldura central dos carretéis e visor da fita -->
+        <rect x="92" y="92" width="216" height="52" rx="26" fill="#171719" stroke="#0b0b0c" stroke-width="2.5"/>
+
+        <!-- Janela central transparente mostrando o rolo de fita magnética -->
+        <rect x="155" y="101" width="90" height="34" rx="4" fill="#2b2725" stroke="#0c0c0d" stroke-width="2"/>
+        <!-- Rolo de fita magnética marrom escuro girando -->
+        <circle cx="148" cy="118" r="32" fill="#261914" opacity="0.9"/>
+        <circle cx="252" cy="118" r="26" fill="#261914" opacity="0.9"/>
+        <!-- Detalhe do visor central -->
+        <rect x="195" y="101" width="10" height="34" fill="#18181a"/>
+        <g fill="#777" font-size="7" font-family="monospace" text-anchor="middle">
+          <text x="172" y="153">100</text>
+          <text x="200" y="153">50</text>
+          <text x="228" y="153">0</text>
+        </g>
+
+        <!-- CARRETEL ESQUERDO (GIRA QUANDO TOCA) -->
+        <g transform="translate(122, 118)">
+          <circle cx="0" cy="0" r="20" fill="#111112" stroke="#3a3a3d" stroke-width="1.5"/>
+          <g class="reel-spin">
+            <circle cx="0" cy="0" r="15" fill="none" stroke="#e8e6e1" stroke-width="4.5"/>
+            <rect x="-2" y="-15" width="4" height="5" fill="#e8e6e1"/>
+            <rect x="-2" y="10" width="4" height="5" fill="#e8e6e1"/>
+            <rect x="-15" y="-2" width="5" height="4" fill="#e8e6e1"/>
+            <rect x="10" y="-2" width="5" height="4" fill="#e8e6e1"/>
+            <rect x="-11" y="-11" width="4" height="4" transform="rotate(45 -9 -9)" fill="#e8e6e1"/>
+            <rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#e8e6e1"/>
+          </g>
+          <circle cx="0" cy="0" r="9.5" fill="#1a1715"/>
+        </g>
+
+        <!-- CARRETEL DIREITO (GIRA QUANDO TOCA) -->
+        <g transform="translate(278, 118)">
+          <circle cx="0" cy="0" r="20" fill="#111112" stroke="#3a3a3d" stroke-width="1.5"/>
+          <g class="reel-spin">
+            <circle cx="0" cy="0" r="15" fill="none" stroke="#e8e6e1" stroke-width="4.5"/>
+            <rect x="-2" y="-15" width="4" height="5" fill="#e8e6e1"/>
+            <rect x="-2" y="10" width="4" height="5" fill="#e8e6e1"/>
+            <rect x="-15" y="-2" width="5" height="4" fill="#e8e6e1"/>
+            <rect x="10" y="-2" width="5" height="4" fill="#e8e6e1"/>
+            <rect x="-11" y="-11" width="4" height="4" transform="rotate(45 -9 -9)" fill="#e8e6e1"/>
+            <rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#e8e6e1"/>
+          </g>
+          <circle cx="0" cy="0" r="9.5" fill="#1a1715"/>
+        </g>
+
+        <!-- Trapézio inferior característico da fita cassete -->
+        <polygon points="78,240 94,186 306,186 322,240" fill="#1d1d20" stroke="#0d0d0e" stroke-width="2.5"/>
+        <polygon points="90,236 102,193 298,193 310,236" fill="url(#cassetteGrip)" stroke="#333336" stroke-width="1"/>
+
+        <!-- Furos inferiores de encaixe do toca-fitas -->
+        <circle cx="122" cy="224" r="6.5" fill="#121110" stroke="#38383c" stroke-width="1.5"/>
+        <rect x="150" y="218" width="11" height="10" rx="2.5" fill="#121110" stroke="#38383c" stroke-width="1.5"/>
+        <rect x="239" y="218" width="11" height="10" rx="2.5" fill="#121110" stroke="#38383c" stroke-width="1.5"/>
+        <circle cx="278" cy="224" r="6.5" fill="#121110" stroke="#38383c" stroke-width="1.5"/>
+        <circle cx="200" cy="212" r="4" fill="#2c2c30" stroke="#111" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <!-- Controles discretos + barrinha de volume embaixo da fita -->
+    <div class="deck-controls">
+      <button class="deck-btn" id="btnPrev" title="Estação Anterior">&lt;</button>
+      <button class="deck-btn play-pause-btn" id="btnPlayPause" title="Play / Pause">▶ PLAY</button>
+      <button class="deck-btn" id="btnNext" title="Próxima Estação">&gt;</button>
+      <span class="vol-divider"></span>
+      <div class="vol-box" title="Volume">
+        <span class="vol-icon" id="volIcon">🔊</span>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="85">
+      </div>
+    </div>
+
+    <!-- Atalhos discretos das rádios -->
+    <div class="bottom-hud">
+      <div class="station-chips" id="stationChips"></div>
+    </div>
+  </div>
+
+  <audio id="radioAudio" preload="none"></audio>
+
+  <script>
+    const STATIONS = [
+      {
+        name: "Rock Antenne Live",
+        url: "https://stream.rockantenne.de/rockantenne/stream/mp3"
+      },
+      {
+        name: "Classic Rock Perlen",
+        url: "https://stream.rockantenne.de/classic-perlen/stream/mp3"
+      },
+      {
+        name: "Hard Rock Station",
+        url: "https://stream.rockantenne.de/rock-antenne-hard-rock/stream/mp3"
+      },
+      {
+        name: "Heavy Metal 24/7",
+        url: "https://stream.rockantenne.de/heavy-metal/stream/mp3"
+      },
+      {
+        name: "SomaFM Metal Detector",
+        url: "https://ice5.somafm.com/metal-128-mp3"
+      },
+      {
+        name: "Grunge & 90s Rock",
+        url: "https://stream.rockantenne.de/grunge/stream/mp3"
+      },
+      {
+        name: "Punk Rock Radio",
+        url: "https://stream.rockantenne.de/punkrock/stream/mp3"
+      },
+      {
+        name: "Blues Rock Session",
+        url: "https://stream.rockantenne.de/blues-rock/stream/mp3"
+      }
+    ];
+
+    let currentIdx = 0;
+    let isPlaying = false;
+    let lastVol = 85;
+
+    const audio = document.getElementById("radioAudio");
+    const cassetteStage = document.getElementById("cassetteStage");
+    const livePill = document.getElementById("livePill");
+    const liveLabel = document.getElementById("liveLabel");
+    const stationChips = document.getElementById("stationChips");
+    const tapeStationLabel = document.getElementById("tapeStationLabel");
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const volSlider = document.getElementById("volSlider");
+    const volIcon = document.getElementById("volIcon");
+
+    audio.volume = 0.85;
+
+    // Clique mecânico discreto
+    let clickCtx = null;
+    function playDeckClick(freq = 150) {
+      try {
+        if (!clickCtx) clickCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (clickCtx.state === "suspended") clickCtx.resume();
+        const now = clickCtx.currentTime;
+        const osc = clickCtx.createOscillator();
+        const gain = clickCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(50, now + 0.04);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(clickCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    function updateVolume(val) {
+      const num = Math.max(0, Math.min(100, Number(val)));
+      volSlider.value = num;
+      audio.volume = num / 100;
+      if (num > 0) lastVol = num;
+      volIcon.textContent = num === 0 ? "🔇" : (num < 45 ? "🔉" : "🔊");
+    }
+
+    volSlider.addEventListener("input", (e) => {
+      updateVolume(e.target.value);
+    });
+
+    volIcon.addEventListener("click", () => {
+      playDeckClick(170);
+      if (Number(volSlider.value) > 0) {
+        updateVolume(0);
+      } else {
+        updateVolume(lastVol || 85);
+      }
+    });
+
+    function updateStatusUI(state) {
+      const stName = STATIONS[currentIdx].name;
+      tapeStationLabel.textContent = stName.toUpperCase();
+
+      if (state === "playing") {
+        cassetteStage.classList.add("playing");
+        livePill.classList.add("on");
+        liveLabel.textContent = "NO AR";
+        btnPlayPause.textContent = "❚❚ PAUSE";
+      } else if (state === "loading") {
+        cassetteStage.classList.remove("playing");
+        livePill.classList.remove("on");
+        liveLabel.textContent = "OFF LINE";
+        btnPlayPause.textContent = "❚❚ PAUSE";
+      } else {
+        cassetteStage.classList.remove("playing");
+        livePill.classList.remove("on");
+        liveLabel.textContent = "OFF LINE";
+        btnPlayPause.textContent = "▶ PLAY";
+      }
+    }
+
+    function renderChips() {
+      stationChips.innerHTML = "";
+      STATIONS.forEach((st, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (idx === currentIdx ? " active" : "");
+        btn.textContent = st.name;
+        btn.addEventListener("click", () => {
+          playDeckClick();
+          tuneToStation(idx, true);
+        });
+        stationChips.appendChild(btn);
+      });
+    }
+
+    function tuneToStation(idx, autoPlay = true) {
+      currentIdx = (idx + STATIONS.length) % STATIONS.length;
+      const st = STATIONS[currentIdx];
+
+      tapeStationLabel.textContent = st.name.toUpperCase();
+      renderChips();
+
+      if (autoPlay) {
+        startRadio();
+      } else {
+        updateStatusUI("paused");
+      }
+    }
+
+    function startRadio() {
+      const st = STATIONS[currentIdx];
+      updateStatusUI("loading");
+
+      audio.pause();
+      audio.src = st.url;
+      audio.load();
+
+      const p = audio.play();
+      if (p !== undefined) {
+        p.catch(() => {
+          isPlaying = false;
+          updateStatusUI("error");
+        });
+      }
+    }
+
+    function pauseRadio() {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      isPlaying = false;
+      updateStatusUI("paused");
+    }
+
+    // Controles discretos embaixo da fita: <  PLAY/PAUSE  >
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      playDeckClick(180);
+      tuneToStation(currentIdx - 1, true);
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      playDeckClick(180);
+      tuneToStation(currentIdx + 1, true);
+    });
+
+    btnPlayPause.addEventListener("click", () => {
+      playDeckClick(140);
+      if (isPlaying) {
+        pauseRadio();
+      } else {
+        startRadio();
+      }
+    });
+
+    audio.addEventListener("playing", () => {
+      isPlaying = true;
+      updateStatusUI("playing");
+    });
+
+    audio.addEventListener("waiting", () => {
+      if (isPlaying) updateStatusUI("loading");
+    });
+
+    audio.addEventListener("error", () => {
+      isPlaying = false;
+      updateStatusUI("error");
+    });
+
+    // Inicializa
+    tuneToStation(0, false);
+  </script>
+</body>
+</html>
