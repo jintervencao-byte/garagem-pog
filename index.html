@@ -97,10 +97,10 @@
       50% { opacity: 0.35; }
     }
 
-    /* Fita Cassete na metade do tamanho original (~260px) */
+    /* Fita Cassete alinhada à largura do quadro de controles */
     .cassette-stage {
       width: 100%;
-      max-width: 260px;
+      max-width: 100%;
       position: relative;
       filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.85));
       margin: 2px 0;
@@ -131,7 +131,7 @@
     /* Visor digital na parte de baixo da fita para Banda & Música */
     .now-playing-bar {
       width: 100%;
-      max-width: 260px;
+      max-width: 100%;
       min-height: 22px;
       padding: 3px 10px;
       border-radius: 8px;
@@ -152,7 +152,8 @@
     }
 
     .deck-controls {
-      display: inline-flex;
+      width: 100%;
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
@@ -609,8 +610,9 @@
           <line x1="80" y1="60" x2="352" y2="60" stroke="#555" stroke-width="1"/>
           <line x1="80" y1="78" x2="352" y2="78" stroke="#555" stroke-width="1"/>
 
-          <text x="214" y="56" font-family="'Comic Sans MS', 'Brush Script MT', cursive, sans-serif"
-                font-size="21" font-weight="700" fill="#1b263b" text-anchor="middle" letter-spacing="0.5">
+          <text x="214" y="57" font-family="'Comic Sans MS', 'Brush Script MT', cursive, sans-serif"
+                font-size="30" font-weight="900" fill="#0d1321" text-anchor="middle" letter-spacing="1.2"
+                stroke="#0d1321" stroke-width="0.8">
             Garagem Pog
           </text>
           <text id="tapeStationLabel" x="214" y="75" font-family="'Consolas', monospace"
